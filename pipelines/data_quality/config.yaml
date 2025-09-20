@@ -1,0 +1,214 @@
+# Configuration for Data Quality and Governance Pipeline
+# This file contains all configuration parameters for the data quality monitoring pipeline
+
+# Pipeline metadata
+pipeline:
+  name: "cemai-data-quality-pipeline"
+  version: "1.0.0"
+  description: "Data quality monitoring and governance pipeline"
+
+# Google Cloud Project settings
+gcp:
+  project_id: "your-gcp-project-id"
+  region: "us-central1"
+  dataflow_service_account: "dataflow-service-account@your-project.iam.gserviceaccount.com"
+
+# Monitoring configuration
+monitoring:
+  project_id: "your-gcp-project-id"
+  dataset: "monitoring"
+  table: "data_quality_metrics"
+
+# Data quality thresholds
+quality:
+  threshold_score: 0.8
+  critical_threshold: 0.6
+  warning_threshold: 0.7
+
+  # Validation rules
+  validation_rules:
+    - name: "completeness_check"
+      description: "Check for missing required fields"
+      enabled: true
+      threshold: 0.95
+      severity: "medium"
+
+    - name: "freshness_check"
+      description: "Check data freshness"
+      enabled: true
+      threshold: 0.9
+      severity: "low"
+
+    - name: "schema_compliance"
+      description: "Check schema compliance"
+      enabled: true
+      threshold: 0.95
+      severity: "high"
+
+    - name: "value_range_check"
+      description: "Check value ranges"
+      enabled: true
+      threshold: 0.9
+      severity: "medium"
+
+# Pipeline health monitoring
+pipeline_health:
+  check_interval_minutes: 5
+  timeout_threshold_seconds: 300
+
+  # Health check criteria
+  health_criteria:
+    min_throughput: 10  # records per minute
+    max_error_rate: 0.05  # 5%
+    max_latency: 60  # seconds
+    min_uptime: 0.95  # 95%
+
+# Alert configuration
+alerts:
+  enable_alerts: true
+  webhook_url: "https://hooks.slack.com/services/..."
+
+  # Alert thresholds
+  alert_thresholds:
+    pipeline_down:
+      severity: "critical"
+      channels: ["pagerduty", "slack", "email"]
+
+    high_error_rate:
+      severity: "high"
+      threshold: 0.05
+      channels: ["slack", "email"]
+
+    low_data_quality:
+      severity: "medium"
+      threshold: 0.7
+      channels: ["slack", "email"]
+
+    system_overload:
+      severity: "high"
+      threshold: 0.9
+      channels: ["slack", "email"]
+
+# Monitoring intervals
+monitoring_intervals:
+  data_quality_check: 5  # minutes
+  pipeline_health_check: 1  # minutes
+  alert_evaluation: 1  # minutes
+  metrics_collection: 1  # minutes
+
+# Metrics collection
+metrics:
+  enable_custom_metrics: true
+  metrics_prefix: "custom.googleapis.com/cemai"
+
+  # Metrics to collect
+  collect_metrics:
+    - name: "data_quality_score"
+      description: "Overall data quality score"
+      type: "gauge"
+
+    - name: "pipeline_health_rate"
+      description: "Pipeline health rate"
+      type: "gauge"
+
+    - name: "error_rate"
+      description: "Error rate percentage"
+      type: "gauge"
+
+    - name: "processing_latency"
+      description: "Processing latency in seconds"
+      type: "gauge"
+
+    - name: "throughput"
+      description: "Records processed per minute"
+      type: "gauge"
+
+# Data sources to monitor
+data_sources:
+  - name: "sensor_data"
+    project: "your-gcp-project-id"
+    dataset: "cemai_lakehouse"
+    table: "sensor_data"
+    monitoring_enabled: true
+
+  - name: "kpi_data"
+    project: "your-gcp-project-id"
+    dataset: "operational_db"
+    table: "real_time_kpis"
+    monitoring_enabled: true
+
+# Resource configuration
+resources:
+  machine_type: "n1-standard-2"
+  disk_size_gb: 25
+  max_num_workers: 5
+  zone: "us-central1-f"
+
+# Retry configuration
+retry:
+  max_retries: 3
+  initial_delay_seconds: 30
+  max_delay_seconds: 300
+  backoff_multiplier: 2.0
+
+# Security configuration
+security:
+  enable_encryption: true
+  enable_iam_auth: true
+  use_private_ips: true
+
+# Development/Testing configuration
+development:
+  enable_test_mode: false
+  test_monitoring_project: "your-gcp-project-id"
+  test_dataset: "monitoring_test"
+
+# Performance optimization
+performance:
+  enable_query_optimization: true
+  enable_parallel_processing: true
+  batch_size: 1000
+
+# Environment-specific settings
+environments:
+  development:
+    gcp:
+      project_id: "cemai-dev-123456"
+    monitoring:
+      project_id: "cemai-dev-123456"
+      dataset: "monitoring_dev"
+    quality:
+      threshold_score: 0.6  # More lenient for dev
+    monitoring_intervals:
+      data_quality_check: 10  # Less frequent for dev
+    resources:
+      machine_type: "n1-standard-1"
+      max_num_workers: 2
+
+  staging:
+    gcp:
+      project_id: "cemai-staging-789012"
+    monitoring:
+      project_id: "cemai-staging-789012"
+      dataset: "monitoring_staging"
+    quality:
+      threshold_score: 0.7
+    monitoring_intervals:
+      data_quality_check: 5
+    resources:
+      machine_type: "n1-standard-2"
+      max_num_workers: 3
+
+  production:
+    gcp:
+      project_id: "cemai-prod-345678"
+    monitoring:
+      project_id: "cemai-prod-345678"
+      dataset: "monitoring"
+    quality:
+      threshold_score: 0.8
+    monitoring_intervals:
+      data_quality_check: 5
+    resources:
+      machine_type: "n1-standard-2"
+      max_num_workers: 5
