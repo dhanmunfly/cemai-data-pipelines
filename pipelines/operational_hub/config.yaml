@@ -1,0 +1,174 @@
+# Configuration for Operational Data Hub Pipeline
+# This file contains all configuration parameters for the operational hub pipeline
+
+# Pipeline metadata
+pipeline:
+  name: "cemai-operational-hub-pipeline"
+  version: "1.0.0"
+  description: "Scheduled KPI calculation and AlloyDB population pipeline"
+
+# Google Cloud Project settings
+gcp:
+  project_id: "your-gcp-project-id"
+  region: "us-central1"
+  dataflow_service_account: "dataflow-service-account@your-project.iam.gserviceaccount.com"
+
+# Source configuration (BigQuery)
+source:
+  project_id: "your-gcp-project-id"
+  dataset: "cemai_lakehouse"
+  table: "sensor_data"
+
+# Target configuration (AlloyDB)
+target:
+  instance_connection_string: "your-project:us-central1:cemai-alloydb"
+  database: "operational_db"
+  table: "real_time_kpis"
+  username: "postgres"
+
+# Processing configuration
+processing:
+  schedule_interval_minutes: 1
+  lookback_minutes: 5
+  batch_size: 1000
+  max_workers: 5
+
+# KPI configuration
+kpis:
+  enabled_kpis:
+    - "overall_equipment_effectiveness"
+    - "production_throughput"
+    - "energy_consumption"
+    - "equipment_health_score"
+    - "quality_yield_rate"
+    - "inventory_levels"
+    - "safety_incidents"
+    - "environmental_emissions"
+    - "maintenance_backlog"
+    - "cost_per_ton"
+
+  # KPI-specific thresholds
+  thresholds:
+    overall_equipment_effectiveness:
+      warning: 0.7
+      critical: 0.5
+    production_throughput:
+      warning: 80  # tons/hour
+      critical: 60
+    energy_consumption:
+      warning: 500  # kWh/hour
+      critical: 600
+    equipment_health_score:
+      warning: 0.7
+      critical: 0.5
+
+# Monitoring and alerting
+monitoring:
+  enable_cloud_monitoring: true
+  enable_cloud_logging: true
+  metrics_namespace: "cemai/pipelines/operational_hub"
+
+  # Alert thresholds
+  alerts:
+    max_processing_time_seconds: 120  # 2 minutes
+    min_success_rate: 0.95
+    max_staleness_minutes: 10
+
+# Retry configuration
+retry:
+  max_retries: 3
+  initial_delay_seconds: 30
+  max_delay_seconds: 300
+  backoff_multiplier: 2.0
+
+# Resource configuration
+resources:
+  machine_type: "n1-standard-2"
+  disk_size_gb: 25
+  max_num_workers: 10
+  zone: "us-central1-f"
+
+# Database connection settings
+database:
+  connection_pool_size: 5
+  connection_timeout_seconds: 30
+  query_timeout_seconds: 60
+  enable_connection_pooling: true
+
+# Security configuration
+security:
+  enable_ssl: true
+  enable_iam_auth: true
+  use_private_ips: true
+  enable_vpc_connector: false
+
+# Development/Testing configuration
+development:
+  enable_test_mode: false
+  test_database: "operational_db_test"
+  test_table: "test_kpis"
+
+# Performance optimization
+performance:
+  enable_partitioning: true
+  enable_indexing: true
+  enable_query_caching: false
+  optimize_for_read: true
+
+# Error handling
+error_handling:
+  dead_letter_topic: "projects/your-gcp-project-id/topics/operational-hub-dlq"
+  enable_error_notifications: true
+  notification_channels:
+    - "email"
+    - "slack"
+
+# Environment-specific settings
+environments:
+  development:
+    gcp:
+      project_id: "cemai-dev-123456"
+    source:
+      project_id: "cemai-dev-123456"
+      dataset: "cemai_dev"
+    target:
+      instance_connection_string: "cemai-dev-123456:us-central1:cemai-alloydb-dev"
+      database: "operational_db_dev"
+    processing:
+      schedule_interval_minutes: 5  # Less frequent for dev
+      max_workers: 2
+    resources:
+      machine_type: "n1-standard-1"
+      max_num_workers: 3
+
+  staging:
+    gcp:
+      project_id: "cemai-staging-789012"
+    source:
+      project_id: "cemai-staging-789012"
+      dataset: "cemai_staging"
+    target:
+      instance_connection_string: "cemai-staging-789012:us-central1:cemai-alloydb-staging"
+      database: "operational_db_staging"
+    processing:
+      schedule_interval_minutes: 2
+      max_workers: 3
+    resources:
+      machine_type: "n1-standard-2"
+      max_num_workers: 5
+
+  production:
+    gcp:
+      project_id: "cemai-prod-345678"
+    source:
+      project_id: "cemai-prod-345678"
+      dataset: "cemai_lakehouse"
+    target:
+      instance_connection_string: "cemai-prod-345678:us-central1:cemai-alloydb"
+      database: "operational_db"
+    processing:
+      schedule_interval_minutes: 1
+      max_workers: 5
+    resources:
+      machine_type: "n1-standard-2"
+      max_num_workers: 10

@@ -1,0 +1,124 @@
+# Configuration for Real-time OT Data Ingestion Pipeline
+# This file contains all configuration parameters for the ingestion pipeline
+
+# Pipeline metadata
+pipeline:
+  name: "cemai-ot-ingestion-pipeline"
+  version: "1.0.0"
+  description: "Real-time data ingestion from OT systems to BigQuery"
+
+# Google Cloud Project settings
+gcp:
+  project_id: "your-gcp-project-id"
+  region: "us-central1"
+  dataflow_service_account: "dataflow-service-account@your-project.iam.gserviceaccount.com"
+
+# Input/Output configuration
+io:
+  input_topic: "projects/your-gcp-project-id/topics/sensor-data"
+  output_table: "your-gcp-project-id:cemai_lakehouse.sensor_data"
+  dead_letter_topic: "projects/your-gcp-project-id/topics/sensor-data-dlq"
+
+# Processing configuration
+processing:
+  window_size_seconds: 60
+  allowed_lateness_seconds: 300
+  batch_size: 1000
+  max_workers: 10
+
+# Data validation settings
+validation:
+  enable_strict_validation: true
+  quality_threshold: 0.8
+  max_error_rate: 0.001
+
+# Monitoring and alerting
+monitoring:
+  enable_cloud_monitoring: true
+  enable_cloud_logging: true
+  metrics_namespace: "cemai/pipelines/ingestion"
+
+  # Alert thresholds
+  alerts:
+    error_rate_threshold: 0.01  # 1%
+    latency_threshold_seconds: 30
+    throughput_drop_threshold: 0.5  # 50% drop
+
+# Retry configuration
+retry:
+  max_retries: 3
+  initial_delay_seconds: 1
+  max_delay_seconds: 60
+  backoff_multiplier: 2.0
+
+# Resource configuration
+resources:
+  machine_type: "n1-standard-4"
+  disk_size_gb: 50
+  max_num_workers: 20
+  zone: "us-central1-f"
+
+# Security configuration
+security:
+  enable_vpc_connector: false
+  vpc_connector_name: ""
+  use_private_ips: true
+  enable_iam_auth: true
+
+# Development/Testing configuration
+development:
+  enable_test_mode: false
+  test_topic: "projects/your-gcp-project-id/topics/sensor-data-test"
+  test_table: "your-gcp-project-id:cemai_test.sensor_data"
+
+# Schema configuration
+schema:
+  auto_update_schema: false
+  schema_evolution: "backward_compatible"
+
+# Performance optimization
+performance:
+  enable_autoscaling: true
+  enable_streaming_engine: true
+  enable_hot_key_fanout: true
+
+# Environment-specific settings
+environments:
+  development:
+    gcp:
+      project_id: "cemai-dev-123456"
+    io:
+      input_topic: "projects/cemai-dev-123456/topics/sensor-data-dev"
+      output_table: "cemai-dev-123456:cemai_dev.sensor_data"
+      dead_letter_topic: "projects/cemai-dev-123456/topics/sensor-data-dlq-dev"
+    processing:
+      max_workers: 2
+    resources:
+      machine_type: "n1-standard-1"
+      max_num_workers: 5
+
+  staging:
+    gcp:
+      project_id: "cemai-staging-789012"
+    io:
+      input_topic: "projects/cemai-staging-789012/topics/sensor-data-staging"
+      output_table: "cemai-staging-789012:cemai_staging.sensor_data"
+      dead_letter_topic: "projects/cemai-staging-789012/topics/sensor-data-dlq-staging"
+    processing:
+      max_workers: 5
+    resources:
+      machine_type: "n1-standard-2"
+      max_num_workers: 10
+
+  production:
+    gcp:
+      project_id: "cemai-prod-345678"
+    io:
+      input_topic: "projects/cemai-prod-345678/topics/sensor-data-prod"
+      output_table: "cemai-prod-345678:cemai_lakehouse.sensor_data"
+      dead_letter_topic: "projects/cemai-prod-345678/topics/sensor-data-dlq-prod"
+    processing:
+      max_workers: 10
+    resources:
+      machine_type: "n1-standard-4"
+      max_num_workers: 20

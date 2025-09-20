@@ -1,0 +1,248 @@
+# Global Configuration for CemAI Data Pipelines
+# This file contains global settings shared across all pipelines
+
+# Project metadata
+project:
+  name: "cemai-data-pipelines"
+  version: "1.0.0"
+  description: "Real-time data pipelines for CemAI platform"
+  organization: "CemAI"
+
+# Google Cloud Platform settings
+gcp:
+  project_id: "your-gcp-project-id"
+  region: "us-central1"
+  zone: "us-central1-f"
+
+# Service accounts
+service_accounts:
+  dataflow_service_account: "dataflow-service-account@your-project.iam.gserviceaccount.com"
+  bigquery_service_account: "bigquery-service-account@your-project.iam.gserviceaccount.com"
+  alloydb_service_account: "alloydb-service-account@your-project.iam.gserviceaccount.com"
+  monitoring_service_account: "monitoring-service-account@your-project.iam.gserviceaccount.com"
+
+# Pub/Sub topics
+pubsub:
+  topics:
+    sensor_data: "projects/your-gcp-project-id/topics/sensor-data"
+    sensor_data_dlq: "projects/your-gcp-project-id/topics/sensor-data-dlq"
+    operational_hub_dlq: "projects/your-gcp-project-id/topics/operational-hub-dlq"
+    pipeline_alerts: "projects/your-gcp-project-id/topics/pipeline-alerts"
+
+# BigQuery settings
+bigquery:
+  project_id: "your-gcp-project-id"
+  dataset: "cemai_lakehouse"
+  tables:
+    sensor_data: "sensor_data"
+    kpi_aggregations: "kpi_aggregations"
+    data_quality_metrics: "data_quality_metrics"
+
+# AlloyDB settings
+alloydb:
+  instance_connection_string: "your-project:us-central1:cemai-alloydb"
+  database: "operational_db"
+  tables:
+    real_time_kpis: "real_time_kpis"
+    kpi_history: "kpi_history"
+
+# Data quality settings
+data_quality:
+  enable_validation: true
+  enable_monitoring: true
+  quality_thresholds:
+    min_quality_score: 0.8
+    max_error_rate: 0.001
+    max_latency_seconds: 30
+    min_uptime_percentage: 99.9
+
+  validation_rules:
+    - name: "timestamp_format"
+      description: "Validate timestamp format"
+      enabled: true
+      severity: "error"
+
+    - name: "value_range"
+      description: "Validate sensor value ranges"
+      enabled: true
+      severity: "warning"
+
+    - name: "required_fields"
+      description: "Check for required fields"
+      enabled: true
+      severity: "error"
+
+# Monitoring settings
+monitoring:
+  enable_cloud_monitoring: true
+  enable_cloud_logging: true
+  metrics_namespace: "cemai/pipelines"
+
+  # Default alert policies
+  alert_policies:
+    - name: "Pipeline Down"
+      condition: "resource.type = 'dataflow_job' AND metric.type = 'dataflow.googleapis.com/job/is_failed'"
+      threshold: 1
+      duration: "60s"
+      channels: ["email", "slack"]
+
+    - name: "High Error Rate"
+      condition: "resource.type = 'dataflow_job' AND metric.type = 'dataflow.googleapis.com/job/user_counter'"
+      threshold: 0.01
+      duration: "300s"
+      channels: ["email", "slack"]
+
+    - name: "High Latency"
+      condition: "resource.type = 'dataflow_job' AND metric.type = 'dataflow.googleapis.com/job/element_count'"
+      threshold: 30
+      duration: "60s"
+      channels: ["email"]
+
+# Security settings
+security:
+  enable_encryption: true
+  enable_iam_auth: true
+  enable_private_ips: true
+  enable_vpc_sc: false
+
+  # Data classification
+  data_classification:
+    sensor_data: "confidential"
+    kpi_data: "internal"
+    monitoring_data: "public"
+
+# Logging settings
+logging:
+  level: "INFO"
+  format: "json"
+  retention_days: 90
+
+  # Log filters
+  filters:
+    - level: "ERROR"
+      action: "alert"
+
+    - level: "WARNING"
+      action: "log"
+
+    - level: "INFO"
+      action: "sample_10_percent"
+
+# Resource defaults
+resources:
+  default_machine_type: "n1-standard-4"
+  default_disk_size_gb: 50
+  default_max_workers: 10
+
+  # Resource quotas
+  quotas:
+    dataflow_jobs: 10
+    pubsub_topics: 20
+    bigquery_tables: 50
+    alloydb_instances: 3
+
+# Network settings
+network:
+  vpc_name: "cemai-vpc"
+  subnet_name: "cemai-subnet"
+  enable_private_google_access: true
+
+# Development settings
+development:
+  enable_debug_mode: false
+  enable_test_resources: false
+  test_project_suffix: "-dev"
+
+# Backup and recovery
+backup:
+  enable_automated_backups: true
+  backup_frequency_hours: 24
+  retention_period_days: 30
+
+  # Critical data backup
+  critical_data:
+    - "bigquery:cemai_lakehouse.sensor_data"
+    - "alloydb:operational_db.real_time_kpis"
+
+# Performance settings
+performance:
+  enable_autoscaling: true
+  enable_hot_key_fanout: true
+  enable_streaming_engine: true
+
+  # Optimization settings
+  optimization:
+    shuffle_mode: "service_based"
+    disk_size_gb: 100
+    machine_type: "n1-highmem-4"
+
+# Cost optimization
+cost_optimization:
+  enable_cost_monitoring: true
+  budget_threshold: 1000  # USD per month
+  enable_auto_scaling: true
+  enable_resource_cleanup: true
+
+# Compliance settings
+compliance:
+  enable_audit_logging: true
+  enable_data_retention: true
+  retention_period_days: 2555  # 7 years
+  enable_encryption_at_rest: true
+
+# Integration settings
+integrations:
+  # Control Tower API
+  control_tower:
+    base_url: "https://api.cemai.com"
+    api_key_secret: "control-tower-api-key"
+    timeout_seconds: 30
+
+  # Alert management
+  alert_manager:
+    webhook_url: "https://hooks.slack.com/services/..."
+    email_recipients: ["ops-team@cemai.com"]
+
+# Environment configurations
+environments:
+  development:
+    gcp:
+      project_id: "cemai-dev-123456"
+    pubsub:
+      topics:
+        sensor_data: "projects/cemai-dev-123456/topics/sensor-data-dev"
+        sensor_data_dlq: "projects/cemai-dev-123456/topics/sensor-data-dlq-dev"
+    bigquery:
+      project_id: "cemai-dev-123456"
+      dataset: "cemai_dev"
+    alloydb:
+      instance_connection_string: "cemai-dev-123456:us-central1:cemai-alloydb-dev"
+      database: "operational_db_dev"
+
+  staging:
+    gcp:
+      project_id: "cemai-staging-789012"
+    pubsub:
+      topics:
+        sensor_data: "projects/cemai-staging-789012/topics/sensor-data-staging"
+        sensor_data_dlq: "projects/cemai-staging-789012/topics/sensor-data-dlq-staging"
+    bigquery:
+      project_id: "cemai-staging-789012"
+      dataset: "cemai_staging"
+    alloydb:
+      instance_connection_string: "cemai-staging-789012:us-central1:cemai-alloydb-staging"
+      database: "operational_db_staging"
+
+  production:
+    gcp:
+      project_id: "cemai-prod-345678"
+    pubsub:
+      topics:
+        sensor_data: "projects/cemai-prod-345678/topics/sensor-data-prod"
+        sensor_data_dlq: "projects/cemai-prod-345678/topics/sensor-data-dlq-prod"
+    bigquery:
+      project_id: "cemai-prod-345678"
+      dataset: "cemai_lakehouse"
+    alloydb:
+      instance_connection_string: "cemai-prod-345678:us-central1:cemai-alloydb"
+      database: "operational_db"

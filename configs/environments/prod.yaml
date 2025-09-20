@@ -1,0 +1,139 @@
+# Production Environment Configuration
+# This file contains production-specific settings for the CemAI data pipelines
+
+environment: "production"
+project_name: "cemai-data-pipelines"
+
+# GCP settings
+gcp:
+  project_id: "cemai-prod-345678"
+  region: "us-central1"
+  zone: "us-central1-f"
+
+# Pub/Sub topics
+pubsub:
+  topics:
+    sensor_data: "projects/cemai-prod-345678/topics/sensor-data-prod"
+    sensor_data_dlq: "projects/cemai-prod-345678/topics/sensor-data-dlq-prod"
+    operational_hub_dlq: "projects/cemai-prod-345678/topics/operational-hub-dlq-prod"
+    pipeline_alerts: "projects/cemai-prod-345678/topics/pipeline-alerts-prod"
+
+# BigQuery settings
+bigquery:
+  project_id: "cemai-prod-345678"
+  dataset: "cemai_lakehouse"
+  tables:
+    sensor_data: "sensor_data"
+    kpi_aggregations: "kpi_aggregations"
+    data_quality_metrics: "data_quality_metrics"
+
+# AlloyDB settings
+alloydb:
+  instance_connection_string: "cemai-prod-345678:us-central1:cemai-alloydb"
+  database: "operational_db"
+  tables:
+    real_time_kpis: "real_time_kpis"
+    kpi_history: "kpi_history"
+
+# Pipeline-specific settings
+pipelines:
+  ingestion:
+    input_topic: "projects/cemai-prod-345678/topics/sensor-data-prod"
+    output_table: "cemai-prod-345678:cemai_lakehouse.sensor_data"
+    dead_letter_topic: "projects/cemai-prod-345678/topics/sensor-data-dlq-prod"
+    window_size_seconds: 60  # Production window size
+    max_workers: 10
+
+  operational_hub:
+    source_project: "cemai-prod-345678"
+    source_dataset: "cemai_lakehouse"
+    alloydb_instance: "cemai-prod-345678:us-central1:cemai-alloydb"
+    alloydb_database: "operational_db"
+    alloydb_table: "real_time_kpis"
+    schedule_interval_minutes: 1  # Real-time for production
+    max_workers: 5
+
+  data_quality:
+    monitoring_interval_minutes: 5
+    alert_threshold: 0.001  # Strict threshold for production
+
+# Resource settings
+resources:
+  machine_type: "n1-standard-4"
+  max_workers: 20
+  disk_size_gb: 100
+
+# Monitoring settings
+monitoring:
+  enable_detailed_logging: false
+  log_level: "INFO"
+  enable_stackdriver_trace: true
+
+  # Enhanced monitoring for production
+  enhanced_monitoring:
+    enable_error_tracking: true
+    enable_performance_monitoring: true
+    enable_business_metrics: true
+
+# Production security settings
+security:
+  enable_ssl: true
+  enable_iam_auth: true
+  use_private_ips: true
+  enable_vpc_sc: true
+
+  # Compliance settings
+  compliance:
+    enable_audit_logging: true
+    enable_data_classification: true
+    enable_encryption_at_rest: true
+    enable_encryption_in_transit: true
+
+# Data retention (longer for production)
+retention:
+  days: 2555  # 7 years
+  enable_auto_cleanup: false
+
+# Cost optimization (balanced for production)
+cost_optimization:
+  enable_auto_scaling: true
+  enable_resource_cleanup: false  # Keep resources available
+  cleanup_interval_hours: 24
+  max_daily_budget: 1000  # USD
+
+# High availability settings
+high_availability:
+  enable_multi_zone: true
+  enable_backup: true
+  backup_frequency_hours: 24
+  enable_failover: true
+
+# Performance settings
+performance:
+  enable_query_optimization: true
+  enable_indexing: true
+  enable_partitioning: true
+  enable_caching: true
+
+# Alerting configuration
+alerting:
+  enable_pager_duty: true
+  enable_slack_notifications: true
+  enable_email_notifications: true
+
+  # Critical alerts
+  critical_alerts:
+    pipeline_down:
+      channels: ["pager_duty", "slack", "email"]
+      escalation_timeout: 5  # minutes
+
+    data_loss:
+      channels: ["pager_duty", "slack", "email"]
+      escalation_timeout: 1  # minute
+
+# Disaster recovery
+disaster_recovery:
+  enable_cross_region_backup: true
+  backup_regions: ["us-east1", "us-west1"]
+  recovery_time_objective_minutes: 30
+  recovery_point_objective_minutes: 5

@@ -1,0 +1,221 @@
+{
+  "displayName": "CemAI Data Pipeline Metrics",
+  "gridLayout": {
+    "columns": "2",
+    "widgets": [
+      {
+        "title": "Pipeline Health Overview",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"dataflow.googleapis.com/job/is_failed\" resource.type=\"dataflow_job\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MEAN"
+                  }
+                }
+              }
+            }
+          ],
+          "chartOptions": {
+            "mode": "COLOR"
+          }
+        }
+      },
+      {
+        "title": "Data Ingestion Rate",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"dataflow.googleapis.com/job/element_count\" resource.type=\"dataflow_job\" metric.labels.job_name=~\".*ingestion.*\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_RATE"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Processing Latency",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"dataflow.googleapis.com/job/total_processing_time\" resource.type=\"dataflow_job\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MEAN"
+                  }
+                }
+              }
+            }
+          ],
+          "thresholds": [
+            {
+              "label": "Target Latency (30s)",
+              "value": 30,
+              "color": "YELLOW"
+            },
+            {
+              "label": "Critical Latency (60s)",
+              "value": 60,
+              "color": "RED"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Error Rate by Pipeline",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"dataflow.googleapis.com/job/user_counter\" resource.type=\"dataflow_job\" metric.labels.counter_name=\"error_count\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_RATE"
+                  }
+                }
+              }
+            }
+          ],
+          "thresholds": [
+            {
+              "label": "Warning Threshold (1%)",
+              "value": 0.01,
+              "color": "YELLOW"
+            },
+            {
+              "label": "Critical Threshold (5%)",
+              "value": 0.05,
+              "color": "RED"
+            }
+          ]
+        }
+      },
+      {
+        "title": "BigQuery Write Operations",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"bigquery.googleapis.com/query/execution_times\" resource.type=\"bigquery_dataset\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_PERCENTILE_95"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "title": "Pub/Sub Message Backlog",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"pubsub.googleapis.com/subscription/num_undelivered_messages\" resource.type=\"pubsub_subscription\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MAX"
+                  }
+                }
+              }
+            }
+          ],
+          "thresholds": [
+            {
+              "label": "Warning Threshold (1000)",
+              "value": 1000,
+              "color": "YELLOW"
+            },
+            {
+              "label": "Critical Threshold (10000)",
+              "value": 10000,
+              "color": "RED"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Data Quality Score",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"custom.googleapis.com/data_quality_score\" resource.type=\"global\"",
+                  "aggregation": {
+                    "alignmentPeriod": "300s",
+                    "perSeriesAligner": "ALIGN_MEAN"
+                  }
+                }
+              }
+            }
+          ],
+          "thresholds": [
+            {
+              "label": "Good Quality (>0.95)",
+              "value": 0.95,
+              "color": "GREEN"
+            },
+            {
+              "label": "Warning Threshold (0.8)",
+              "value": 0.8,
+              "color": "YELLOW"
+            },
+            {
+              "label": "Critical Threshold (0.6)",
+              "value": 0.6,
+              "color": "RED"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Resource Utilization",
+        "xyChart": {
+          "dataSets": [
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"dataflow.googleapis.com/job/current_num_workers\" resource.type=\"dataflow_job\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MAX"
+                  }
+                },
+                "legendTemplate": "Workers"
+              }
+            },
+            {
+              "timeSeriesQuery": {
+                "timeSeriesFilter": {
+                  "filter": "metric.type=\"compute.googleapis.com/instance/cpu/utilization\" resource.type=\"gce_instance\"",
+                  "aggregation": {
+                    "alignmentPeriod": "60s",
+                    "perSeriesAligner": "ALIGN_MEAN"
+                  }
+                },
+                "legendTemplate": "CPU Usage"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

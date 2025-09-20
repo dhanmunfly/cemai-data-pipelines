@@ -1,0 +1,28 @@
+# Code Generation Rules for CemAI Data Pipelines
+
+This file contains the rules and guidelines for code generation in the CemAI data pipelines project.
+
+## Architecture Guidelines
+
+### Pipeline Structure
+- All streaming pipelines should use Apache Beam with Cloud Dataflow
+- Use Python as the primary programming language
+- Follow Google Cloud best practices for data processing
+
+### Data Processing Patterns
+- Implement exactly-once processing guarantees
+- Use windowing for time-based aggregations
+- Implement proper error handling with dead-letter queues
+
+### Code Organization
+- Separate concerns: ingestion, transformation, validation, and output
+- Use configuration files for environment-specific settings
+- Implement comprehensive logging and monitoring
+
+## Technology Stack
+- **Framework**: Apache Beam SDK for Python
+- **Runner**: Google Cloud Dataflow
+- **Message Queue**: Google Cloud Pub/Sub
+- **Data Warehouse**: BigQuery
+- **Operational DB**: AlloyDB
+- **Monitoring**: Google Cloud Monitoring and Logging

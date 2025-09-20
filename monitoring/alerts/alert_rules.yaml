@@ -1,0 +1,265 @@
+# Alert Rules Configuration for CemAI Data Pipelines
+# This file defines monitoring and alerting rules for the data pipeline system
+
+# Global alert settings
+global:
+  notification_channels:
+    - type: "email"
+      recipients: ["ops-team@cemai.com", "data-engineers@cemai.com"]
+    - type: "slack"
+      webhook_url: "https://hooks.slack.com/services/..."
+      channel: "#pipeline-alerts"
+    - type: "pagerduty"
+      service_key: "your-pagerduty-service-key"
+
+  # Alert routing based on severity
+  routing:
+    critical:
+      channels: ["pagerduty", "slack", "email"]
+      escalation_timeout: 5  # minutes
+    high:
+      channels: ["slack", "email"]
+      escalation_timeout: 15  # minutes
+    medium:
+      channels: ["slack"]
+      escalation_timeout: 60  # minutes
+    low:
+      channels: ["email"]
+      escalation_timeout: 360  # minutes
+
+# Pipeline Health Alerts
+pipeline_health:
+  - name: "IngestionPipelineDown"
+    description: "Real-time OT data ingestion pipeline is down"
+    severity: "critical"
+    condition:
+      metric: "dataflow.googleapis.com/job/is_failed"
+      filter: 'resource.labels.job_name = "cemai-ot-ingestion-pipeline"'
+      threshold: 1
+      duration: "5m"
+    message: "🚨 CRITICAL: Data ingestion pipeline is down. No new sensor data is being processed."
+
+  - name: "OperationalHubPipelineDown"
+    description: "Operational data hub pipeline is down"
+    severity: "high"
+    condition:
+      metric: "dataflow.googleapis.com/job/is_failed"
+      filter: 'resource.labels.job_name = "cemai-operational-hub-pipeline"'
+      threshold: 1
+      duration: "10m"
+    message: "⚠️ HIGH: Operational hub pipeline is down. Real-time KPIs may be stale."
+
+  - name: "DataQualityPipelineDown"
+    description: "Data quality monitoring pipeline is down"
+    severity: "medium"
+    condition:
+      metric: "dataflow.googleapis.com/job/is_failed"
+      filter: 'resource.labels.job_name = "cemai-data-quality-pipeline"'
+      threshold: 1
+      duration: "30m"
+    message: "🟡 MEDIUM: Data quality pipeline is down. Data validation may be affected."
+
+# Data Quality Alerts
+data_quality:
+  - name: "HighErrorRateIngestion"
+    description: "High error rate in data ingestion pipeline"
+    severity: "high"
+    condition:
+      metric: "dataflow.googleapis.com/job/user_counter"
+      filter: 'resource.labels.job_name = "cemai-ot-ingestion-pipeline" AND metric.labels.counter_name = "error_count"'
+      threshold: 0.05  # 5% error rate
+      duration: "15m"
+    message: "⚠️ HIGH: Data ingestion error rate is above 5%. Check data quality and pipeline health."
+
+  - name: "LowDataQualityScore"
+    description: "Data quality score below acceptable threshold"
+    severity: "medium"
+    condition:
+      metric: "custom.googleapis.com/data_quality_score"
+      threshold: 0.8
+      duration: "30m"
+    message: "🟡 MEDIUM: Data quality score has dropped below 80%. Review validation rules and data sources."
+
+  - name: "DeadLetterQueueBacklog"
+    description: "Dead letter queue has accumulated messages"
+    severity: "medium"
+    condition:
+      metric: "pubsub.googleapis.com/subscription/num_undelivered_messages"
+      filter: 'resource.labels.subscription_id = "sensor-data-dlq-sub"'
+      threshold: 100
+      duration: "10m"
+    message: "🟡 MEDIUM: Dead letter queue has {threshold} failed messages. Review and reprocess if possible."
+
+# Performance Alerts
+performance:
+  - name: "HighProcessingLatency"
+    description: "Pipeline processing latency is too high"
+    severity: "high"
+    condition:
+      metric: "dataflow.googleapis.com/job/total_processing_time"
+      threshold: 60000  # 60 seconds
+      duration: "10m"
+    message: "⚠️ HIGH: Pipeline processing latency is above 60 seconds. Check for bottlenecks."
+
+  - name: "LowThroughput"
+    description: "Data processing throughput has dropped significantly"
+    severity: "medium"
+    condition:
+      metric: "dataflow.googleapis.com/job/element_count"
+      filter: 'resource.labels.job_name = "cemai-ot-ingestion-pipeline"'
+      threshold: 100  # messages per minute
+      duration: "15m"
+    message: "🟡 MEDIUM: Data ingestion throughput has dropped below 100 messages/minute."
+
+  - name: "ResourceUtilizationHigh"
+    description: "High resource utilization in pipeline workers"
+    severity: "medium"
+    condition:
+      metric: "compute.googleapis.com/instance/cpu/utilization"
+      filter: 'resource.labels.instance_name = "dataflow-worker"'
+      threshold: 0.9  # 90% CPU utilization
+      duration: "30m"
+    message: "🟡 MEDIUM: Pipeline worker CPU utilization is above 90%. Consider scaling up."
+
+# Data Volume Alerts
+data_volume:
+  - name: "NoDataReceived"
+    description: "No sensor data received for extended period"
+    severity: "critical"
+    condition:
+      metric: "pubsub.googleapis.com/topic/message_sizes"
+      filter: 'resource.labels.topic_id = "sensor-data"'
+      threshold: 0
+      duration: "15m"
+    message: "🚨 CRITICAL: No sensor data received for 15 minutes. Check on-premise connectivity."
+
+  - name: "UnexpectedDataDrop"
+    description: "Sudden drop in data volume"
+    severity: "medium"
+    condition:
+      metric: "pubsub.googleapis.com/topic/message_sizes"
+      filter: 'resource.labels.topic_id = "sensor-data"'
+      threshold_percent_drop: 0.5  # 50% drop
+      duration: "10m"
+    message: "🟡 MEDIUM: Sensor data volume has dropped by more than 50%. Check for issues."
+
+  - name: "DataSpike"
+    description: "Unexpected spike in data volume"
+    severity: "medium"
+    condition:
+      metric: "pubsub.googleapis.com/topic/message_sizes"
+      filter: 'resource.labels.topic_id = "sensor-data"'
+      threshold_percent_increase: 3.0  # 300% increase
+      duration: "5m"
+    message: "🟡 MEDIUM: Sensor data volume has spiked by 300%. Check for data storms."
+
+# BigQuery Alerts
+bigquery:
+  - name: "BigQueryWriteFailures"
+    description: "Failures when writing to BigQuery"
+    severity: "high"
+    condition:
+      metric: "bigquery.googleapis.com/slots/allocated"
+      filter: 'resource.labels.project_id = "your-project-id"'
+      threshold: 1000
+      duration: "5m"
+    message: "⚠️ HIGH: BigQuery write operations are failing. Check table permissions and quotas."
+
+  - name: "BigQueryQuotaExceeded"
+    description: "BigQuery quota exceeded"
+    severity: "medium"
+    condition:
+      metric: "bigquery.googleapis.com/quota/exceeded"
+      threshold: 1
+      duration: "1m"
+    message: "🟡 MEDIUM: BigQuery quota exceeded. Consider optimizing queries or requesting quota increase."
+
+# AlloyDB Alerts
+alloydb:
+  - name: "AlloyDBConnectionFailures"
+    description: "Failures connecting to AlloyDB"
+    severity: "high"
+    condition:
+      metric: "cloudsql.googleapis.com/database/up"
+      threshold: 0
+      duration: "5m"
+    message: "⚠️ HIGH: Unable to connect to AlloyDB. Check instance status and credentials."
+
+  - name: "AlloyDBHighCPU"
+    description: "High CPU utilization on AlloyDB"
+    severity: "medium"
+    condition:
+      metric: "cloudsql.googleapis.com/database/cpu/utilization"
+      threshold: 0.8  # 80% CPU
+      duration: "15m"
+    message: "🟡 MEDIUM: AlloyDB CPU utilization is above 80%. Consider scaling up."
+
+# Cost Alerts
+cost:
+  - name: "HighDataflowCosts"
+    description: "Dataflow costs are higher than expected"
+    severity: "medium"
+    condition:
+      metric: "dataflow.googleapis.com/job/billable_time"
+      threshold: 86400  # 24 hours of billable time per day
+      duration: "1d"
+    message: "🟡 MEDIUM: Dataflow costs are higher than expected. Review resource utilization."
+
+  - name: "BigQueryCostSpike"
+    description: "BigQuery costs have spiked"
+    severity: "medium"
+    condition:
+      metric: "bigquery.googleapis.com/query/execution_count"
+      threshold_percent_increase: 2.0  # 200% increase
+      duration: "1d"
+    message: "🟡 MEDIUM: BigQuery costs have increased by 200%. Check for inefficient queries."
+
+# Custom Business Logic Alerts
+business_logic:
+  - name: "ProductionLineDown"
+    description: "Production line appears to be down based on sensor data"
+    severity: "high"
+    condition:
+      metric: "custom.googleapis.com/production_status"
+      filter: 'resource.labels.line_id = "line_1"'
+      threshold: 0
+      duration: "30m"
+    message: "⚠️ HIGH: Production Line 1 appears to be down. No production data for 30 minutes."
+
+  - name: "QualityIssuesDetected"
+    description: "Quality metrics indicate potential issues"
+    severity: "medium"
+    condition:
+      metric: "custom.googleapis.com/quality_score"
+      threshold: 0.85
+      duration: "1h"
+    message: "🟡 MEDIUM: Quality scores have been below 85% for the past hour. Review production quality."
+
+  - name: "SafetyIncidentDetected"
+    description: "Safety incident detected from sensor data"
+    severity: "critical"
+    condition:
+      metric: "custom.googleapis.com/safety_incident"
+      threshold: 1
+      duration: "1m"
+    message: "🚨 CRITICAL: Safety incident detected! Immediate attention required."
+
+# Maintenance Alerts
+maintenance:
+  - name: "ScheduledMaintenanceWindow"
+    description: "Pipeline entering scheduled maintenance window"
+    severity: "low"
+    condition:
+      time_based: true
+      schedule: "0 2 * * 1"  # Every Monday at 2 AM
+      duration_before: "1h"
+    message: "🟢 LOW: Scheduled maintenance window starting in 1 hour. Pipelines may be affected."
+
+  - name: "PipelineUpdateAvailable"
+    description: "New pipeline version available for deployment"
+    severity: "low"
+    condition:
+      custom: "pipeline_version_check"
+      threshold: 1
+      duration: "24h"
+    message: "🟢 LOW: New pipeline version is available. Consider upgrading during next maintenance window."

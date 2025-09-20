@@ -1,0 +1,101 @@
+# Development Environment Configuration
+# This file contains development-specific settings for the CemAI data pipelines
+
+environment: "development"
+project_name: "cemai-data-pipelines-dev"
+
+# GCP settings
+gcp:
+  project_id: "cemai-dev-123456"
+  region: "us-central1"
+  zone: "us-central1-f"
+
+# Pub/Sub topics
+pubsub:
+  topics:
+    sensor_data: "projects/cemai-dev-123456/topics/sensor-data-dev"
+    sensor_data_dlq: "projects/cemai-dev-123456/topics/sensor-data-dlq-dev"
+    operational_hub_dlq: "projects/cemai-dev-123456/topics/operational-hub-dlq-dev"
+    pipeline_alerts: "projects/cemai-dev-123456/topics/pipeline-alerts-dev"
+
+# BigQuery settings
+bigquery:
+  project_id: "cemai-dev-123456"
+  dataset: "cemai_dev"
+  tables:
+    sensor_data: "sensor_data_dev"
+    kpi_aggregations: "kpi_aggregations_dev"
+    data_quality_metrics: "data_quality_metrics_dev"
+
+# AlloyDB settings
+alloydb:
+  instance_connection_string: "cemai-dev-123456:us-central1:cemai-alloydb-dev"
+  database: "operational_db_dev"
+  tables:
+    real_time_kpis: "real_time_kpis_dev"
+    kpi_history: "kpi_history_dev"
+
+# Pipeline-specific settings
+pipelines:
+  ingestion:
+    input_topic: "projects/cemai-dev-123456/topics/sensor-data-dev"
+    output_table: "cemai-dev-123456:cemai_dev.sensor_data_dev"
+    dead_letter_topic: "projects/cemai-dev-123456/topics/sensor-data-dlq-dev"
+    window_size_seconds: 30  # Faster processing for dev
+    max_workers: 2
+
+  operational_hub:
+    source_project: "cemai-dev-123456"
+    source_dataset: "cemai_dev"
+    alloydb_instance: "cemai-dev-123456:us-central1:cemai-alloydb-dev"
+    alloydb_database: "operational_db_dev"
+    alloydb_table: "real_time_kpis_dev"
+    schedule_interval_minutes: 5  # Less frequent for dev
+    max_workers: 2
+
+  data_quality:
+    monitoring_interval_minutes: 10
+    alert_threshold: 0.05  # More lenient for dev
+
+# Resource settings
+resources:
+  machine_type: "n1-standard-1"
+  max_workers: 3
+  disk_size_gb: 25
+
+# Monitoring settings
+monitoring:
+  enable_detailed_logging: true
+  log_level: "DEBUG"
+  enable_stackdriver_trace: true
+
+# Development-specific settings
+development:
+  enable_test_resources: true
+  enable_debug_endpoints: true
+  enable_hot_reload: true
+
+  # Test data generation
+  test_data:
+    enable_generation: true
+    generation_interval_seconds: 60
+    sensors_per_type: 5
+
+# Security settings (less restrictive for dev)
+security:
+  enable_ssl: false
+  enable_iam_auth: false
+  use_private_ips: false
+  enable_vpc_sc: false
+
+# Data retention (shorter for dev)
+retention:
+  days: 30
+  enable_auto_cleanup: true
+
+# Cost optimization (aggressive for dev)
+cost_optimization:
+  enable_auto_scaling: true
+  enable_resource_cleanup: true
+  cleanup_interval_hours: 1
+  max_daily_budget: 50  # USD

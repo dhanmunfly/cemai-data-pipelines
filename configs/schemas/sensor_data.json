@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sensor Data Schema",
+  "description": "Schema for validating sensor data from OT systems",
+  "type": "object",
+
+  "required": [
+    "sensor_id",
+    "sensor_type",
+    "value",
+    "unit",
+    "timestamp",
+    "location"
+  ],
+
+  "properties": {
+    "sensor_id": {
+      "type": "string",
+      "description": "Unique identifier for the sensor",
+      "pattern": "^[A-Z]{2}[0-9]{3}[A-Z0-9]*$",
+      "minLength": 5,
+      "maxLength": 20
+    },
+
+    "sensor_type": {
+      "type": "string",
+      "description": "Type of sensor measurement",
+      "enum": [
+        "temperature",
+        "pressure",
+        "flow_rate",
+        "vibration",
+        "level",
+        "energy_consumption",
+        "production_rate",
+        "quality_score",
+        "downtime",
+        "safety_incident",
+        "environmental_monitor",
+        "maintenance_status",
+        "cost_tracking"
+      ]
+    },
+
+    "value": {
+      "type": "number",
+      "description": "Measured value from the sensor"
+    },
+
+    "unit": {
+      "type": "string",
+      "description": "Unit of measurement",
+      "minLength": 1,
+      "maxLength": 20
+    },
+
+    "timestamp": {
+      "type": "string",
+      "description": "ISO 8601 timestamp when measurement was taken",
+      "format": "date-time"
+    },
+
+    "location": {
+      "type": "string",
+      "description": "Physical location of the sensor",
+      "enum": [
+        "plant_a",
+        "plant_b",
+        "quarry_1",
+        "warehouse",
+        "maintenance_shop",
+        "quality_lab"
+      ]
+    },
+
+    "quality_indicator": {
+      "type": "string",
+      "description": "Data quality indicator",
+      "enum": ["good", "suspect", "bad", "unknown"],
+      "default": "unknown"
+    },
+
+    "alarm_status": {
+      "type": "boolean",
+      "description": "Whether the sensor is in alarm state",
+      "default": false
+    },
+
+    "maintenance_flag": {
+      "type": "boolean",
+      "description": "Whether the sensor is under maintenance",
+      "default": false
+    },
+
+    "batch_id": {
+      "type": "string",
+      "description": "Batch or production run identifier",
+      "maxLength": 50
+    },
+
+    "operator_notes": {
+      "type": "string",
+      "description": "Notes from plant operators",
+      "maxLength": 500
+    },
+
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata for the measurement",
+      "properties": {
+        "calibration_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "installation_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "sensor_model": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "temperature" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["Celsius", "Fahrenheit", "Kelvin"] },
+          "value": { "minimum": -273.15, "maximum": 1000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "pressure" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["Pa", "kPa", "MPa", "bar", "psi"] },
+          "value": { "minimum": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "flow_rate" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["m3/h", "L/min", "gal/min", "kg/h"] },
+          "value": { "minimum": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "vibration" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["mm/s", "g", "m/s2"] },
+          "value": { "minimum": 0, "maximum": 1000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "level" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["%", "m", "ft", "L", "gal"] },
+          "value": { "minimum": 0, "maximum": 100 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "energy_consumption" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["kWh", "MWh", "J", "kJ"] },
+          "value": { "minimum": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "sensor_type": { "const": "production_rate" } }
+      },
+      "then": {
+        "properties": {
+          "unit": { "enum": ["tons/hour", "kg/hour", "units/hour"] },
+          "value": { "minimum": 0 }
+        }
+      }
+    }
+  ]
+}
